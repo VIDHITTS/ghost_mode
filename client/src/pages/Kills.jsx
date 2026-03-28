@@ -10,92 +10,65 @@ const Kills = () => {
   };
 
   const itemVariants = {
-    hidden: { scale: 0.8, opacity: 0 },
-    visible: { scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 200, damping: 20 } }
+    hidden: { y: 10, opacity: 0 },
+    visible: { y: 0, opacity: 1 }
   };
 
   if (loading) {
-     return <div className="h-64 flex items-center justify-center"><div className="w-8 h-8 rounded-full border-2 border-neon-cyan border-t-transparent animate-spin"></div></div>;
+     return <div className="h-40 flex items-center justify-center"><div className="w-6 h-6 rounded-full border-2 border-primary-500 border-t-transparent animate-spin"></div></div>;
   }
 
   const kills = data?.kills?.list || [];
 
   return (
-    <motion.div variants={containerVariants} initial="hidden" animate="visible" className="max-w-5xl mx-auto">
-      <motion.div variants={{hidden: {y:20, opacity:0}, visible: {y:0, opacity:1}}} className="text-center mb-12 relative">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-neon-cyan/20 blur-[80px] rounded-full -z-10"></div>
-        <div className="text-6xl mb-4 animate-bounce">💀</div>
-        <h1 className="text-5xl font-black text-white tracking-tight mb-3">
-          Ghost <span className="text-neon-cyan">Kills</span>
-        </h1>
-        <p className="text-dark-300">
-          The wall of fame. Every metric where you absolutely demolished your past self.
-        </p>
+    <motion.div variants={containerVariants} initial="hidden" animate="visible" className="w-full">
+      <motion.div variants={itemVariants} className="mb-6 border-b border-dark-800 pb-5 flex justify-between items-end">
+        <div>
+          <h1 className="text-2xl font-bold text-white tracking-tight mb-1">Baseline Exceeded</h1>
+          <p className="text-dark-400 text-sm">Metrics where current performance has surpassed the historical checkpoint.</p>
+        </div>
+        <div className="px-3 py-1.5 bg-dark-800 rounded-md border border-dark-700">
+          <span className="text-lg font-mono font-bold text-white">
+             {kills.length} <span className="text-xs text-dark-400 uppercase tracking-widest">Total</span>
+          </span>
+        </div>
       </motion.div>
 
       {kills.length === 0 ? (
-        <div className="glass-panel p-16 text-center border-dark-800 bg-dark-900/40">
-          <div className="text-4xl mb-4 opacity-50">👻</div>
-          <h3 className="text-xl font-bold text-white mb-2">The Ghost Wins... For Now</h3>
-          <p className="text-dark-400">Your past self is currently beating you in all metrics. Time to grind.</p>
+        <div className="glass-panel p-12 text-center bg-dark-900 border-dark-800">
+          <p className="text-dark-400 text-sm">No metrics currently exceed the historical baseline.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {kills.map((kill, index) => {
-            
-            // Calculate over-performance multiple
-            const multiplier = kill.ghost > 0 ? (kill.you / kill.ghost).toFixed(1) : "MAX";
-            const diff = kill.you - kill.ghost;
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {kills.map((kill) => {
+            const diff = kill.ghost > 0 ? (((kill.you - kill.ghost) / kill.ghost) * 100).toFixed(0) : "100";
             
             return (
               <motion.div 
                 key={kill.metric} 
                 variants={itemVariants} 
-                className="group relative"
+                className="glass-panel p-5 bg-dark-900 hover:border-dark-600 transition-colors"
               >
-                {/* Glow effect behind card */}
-                <div className="absolute inset-0 bg-neon-cyan/20 blur-xl rounded-2xl group-hover:bg-neon-cyan/40 transition-colors duration-500 opacity-0 group-hover:opacity-100"></div>
-                
-                <div className="glass-panel p-6 relative bg-dark-900/80 border-dark-700 overflow-hidden z-10 hover:-translate-y-2 transition-transform duration-300 cursor-default">
-                  
-                  {/* Slash decoration */}
-                  <div className="absolute -right-10 -top-10 w-32 h-32 bg-neon-cyan/10 rotate-45 transform origin-bottom-left group-hover:scale-150 transition-transform duration-700"></div>
-                  
-                  <div className="flex justify-between items-start mb-8 relative z-10">
-                    <div className="text-3xl bg-dark-950 p-3 rounded-xl border border-dark-800 shadow-inner">
-                      {kill.icon}
-                    </div>
-                    <div className="text-right">
-                      <div className="text-[10px] font-black tracking-widest text-dark-400 uppercase mb-1">Domination Level</div>
-                      <div className="text-xl font-black font-mono text-neon-cyan italic">
-                        {multiplier}x
-                      </div>
-                    </div>
-                  </div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="text-sm font-semibold text-dark-100 uppercase tracking-wide">{kill.metric}</span>
+                  <div className="px-2 py-0.5 bg-success/10 text-success text-[10px] font-bold rounded">+{diff}%</div>
+                </div>
 
-                  <div className="relative z-10">
-                    <h3 className="text-lg font-bold text-white mb-4 tracking-wide">{kill.metric}</h3>
-                    
-                    <div className="flex justify-between items-end border-t border-dark-800/50 pt-4">
-                      <div>
-                        <div className="text-xs text-dark-500 uppercase tracking-widest font-bold mb-1">Past Self</div>
-                        <div className="font-mono text-dark-400 line-through decoration-neon-pink/50 decoration-2">{kill.ghost}</div>
-                      </div>
-                      
-                      <div className="text-dark-600 text-sm font-black mx-2 italic">&gt;&gt;</div>
-                      
-                      <div className="text-right text-neon-cyan">
-                        <div className="text-xs text-neon-cyan/70 uppercase tracking-widest font-bold mb-1">You</div>
-                        <div className="font-mono font-black text-xl drop-shadow-[0_0_8px_rgba(0,255,245,0.5)]">
-                          {kill.you}
-                        </div>
-                      </div>
-                    </div>
+                <div className="flex justify-between items-end pt-3 border-t border-dark-800">
+                  <div>
+                    <div className="text-[10px] text-dark-500 uppercase font-bold mb-1">Baseline</div>
+                    <div className="font-mono text-dark-400">{kill.ghost}</div>
                   </div>
                   
-                  {/* Decorative corner tag */}
-                  <div className="absolute bottom-0 right-0 w-8 h-8 flex items-center justify-center">
-                    <div className="absolute inset-0 bg-neon-cyan transform rotate-45 translate-x-4 translate-y-4"></div>
+                  <svg className="w-4 h-4 text-dark-600 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                  
+                  <div className="text-right">
+                    <div className="text-[10px] text-primary-400 uppercase font-bold mb-1">Current</div>
+                    <div className="font-mono font-bold text-lg text-white">
+                      {kill.you}
+                    </div>
                   </div>
                 </div>
               </motion.div>

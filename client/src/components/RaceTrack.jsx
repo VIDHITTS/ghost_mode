@@ -1,24 +1,19 @@
 import { motion } from 'framer-motion';
 
-const RaceTrack = ({ label, ghostValue, youValue, max, icon, currentRank, ghostRank }) => {
-  // Safe calculation to avoid NaN
+const RaceTrack = ({ label, ghostValue, youValue, max, currentRank, ghostRank }) => {
   const safeMax = Math.max(ghostValue, youValue, max || 1);
   const ghostPercent = Math.min(100, Math.round((ghostValue / safeMax) * 100));
   const youPercent = Math.min(100, Math.round((youValue / safeMax) * 100));
   
-  // Is this a metric where lower is better? (like Leaderboard Rank)
   const isReverseMetric = label.toLowerCase().includes('rank');
   
-  // Determine if winning
   let isWinning = youValue > ghostValue;
   if (isReverseMetric) {
-    // For rank, lower number is better, but 0 means unranked (worst)
     if (youValue === 0) isWinning = false;
     else if (ghostValue === 0) isWinning = true;
     else isWinning = youValue < ghostValue;
   }
   
-  // Format the display value
   const formatValue = (val) => {
     if (isReverseMetric && val === 0) return "Unranked";
     if (label.includes("XP")) return val.toLocaleString();
@@ -27,96 +22,57 @@ const RaceTrack = ({ label, ghostValue, youValue, max, icon, currentRank, ghostR
 
   return (
     <div className="mb-6 last:mb-0">
-      <div className="flex justify-between items-center mb-2">
-        <h3 className="text-sm font-semibold text-dark-300 flex items-center gap-2 uppercase tracking-wide">
-          <span className="text-lg">{icon}</span> {label}
+      <div className="flex justify-between items-center mb-3">
+        <h3 className="text-sm font-semibold text-dark-100 uppercase tracking-wide">
+          {label}
         </h3>
-        {isWinning ? (
-          <span className="text-xs font-bold text-neon-cyan bg-neon-cyan/10 px-2 py-0.5 rounded uppercase tracking-wider">
-            Winning
-          </span>
-        ) : (
-          <span className="text-xs font-bold text-neon-pink bg-neon-pink/10 px-2 py-0.5 rounded uppercase tracking-wider">
-            Falling Behind
-          </span>
-        )}
+        <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${isWinning ? 'bg-success/10 text-success' : 'bg-dark-800 text-dark-400'}`}>
+          {isWinning ? 'Leading' : 'Trailing'}
+        </span>
       </div>
       
-      <div className="glass-panel p-4 relative overflow-hidden">
-        {/* The Track Grid Background */}
-        <div className="absolute inset-0 z-0 opacity-10 pointer-events-none" 
-             style={{ backgroundImage: 'linear-gradient(90deg, #334155 1px, transparent 1px)', backgroundSize: '10% 100%' }}>
-        </div>
-
-        {/* Ghost Path (Top) */}
-        <div className="relative z-10 h-8 mb-4 group">
-          <div className="absolute left-0 top-0 bottom-0 bg-dark-800 rounded-lg w-full"></div>
-          
+      <div className="relative">
+        {/* Baseline / Historical line */}
+        <div className="relative h-6 mb-3 flex items-center">
+          <div className="absolute left-0 w-24 text-xs font-medium text-dark-400">Baseline</div>
+          <div className="absolute left-24 right-0 h-2 bg-dark-800 rounded-full overflow-hidden">
+             <motion.div 
+               initial={{ width: 0 }}
+               animate={{ width: `${ghostPercent}%` }}
+               transition={{ duration: 1 }}
+               className="h-full bg-dark-600 rounded-full"
+             />
+          </div>
           <motion.div 
-            initial={{ width: 0 }}
-            animate={{ width: `${ghostPercent}%` }}
-            transition={{ duration: 1.5, ease: "easeOut", delay: 0.2 }}
-            className={`absolute left-0 top-0 bottom-0 bg-dark-500 rounded-lg overflow-hidden flex items-center justify-end pr-3 border border-dark-400`}
-          >
-            {ghostPercent > 10 && (
-              <span className="text-xs font-mono font-bold text-dark-200 mix-blend-difference z-20">
-                {formatValue(ghostValue)}
-              </span>
-            )}
-          </motion.div>
-          
-          {/* Ghost Icon Indicator */}
-          <motion.div 
-             initial={{ left: 0 }}
-             animate={{ left: `calc(${ghostPercent}% - 14px)` }}
-             transition={{ duration: 1.5, ease: "easeOut", delay: 0.2 }}
-             className="absolute top-1/2 -translate-y-1/2 w-7 h-7 bg-dark-700 border-2 border-dark-400 rounded-full flex items-center justify-center z-20 shadow-lg text-sm"
-          >
-            👻
-          </motion.div>
-          
-          <div className="absolute right-0 top-0 bottom-0 flex items-center pr-3">
-            <span className="text-xs font-bold text-dark-500 uppercase tracking-widest">Ghost</span>
+            initial={{ left: '6rem' }}
+            animate={{ left: `calc(6rem + (${ghostPercent}% * calc(100% - 6rem) / 100))` }}
+            transition={{ duration: 1 }}
+            className="absolute top-1/2 -translate-y-1/2 -ml-2 w-4 h-4 rounded-full bg-dark-400 border-2 border-dark-900 shadow-sm z-10"
+          ></motion.div>
+          <div className="absolute right-0 top-[120%] text-[10px] font-mono text-dark-400">
+            {formatValue(ghostValue)}
           </div>
         </div>
 
-        {/* You Path (Bottom) */}
-        <div className="relative z-10 h-8 group">
-          <div className="absolute left-0 top-0 bottom-0 bg-dark-800 rounded-lg w-full border border-dark-700/50 hover:border-dark-600 transition-colors"></div>
-          
+        {/* Current / You line */}
+        <div className="relative h-6 flex items-center">
+          <div className="absolute left-0 w-24 text-xs font-bold text-white">Current</div>
+          <div className="absolute left-24 right-0 h-3 bg-dark-800 rounded-full overflow-hidden">
+             <motion.div 
+               initial={{ width: 0 }}
+               animate={{ width: `${youPercent}%` }}
+               transition={{ duration: 1, delay: 0.2 }}
+               className={`h-full rounded-full ${isWinning ? 'bg-primary-500' : 'bg-dark-500'}`}
+             />
+          </div>
           <motion.div 
-            initial={{ width: 0 }}
-            animate={{ width: `${youPercent}%` }}
-            transition={{ duration: 1.5, ease: "easeOut", delay: 0.5 }}
-            className={`absolute left-0 top-0 bottom-0 rounded-lg overflow-hidden flex items-center justify-end pr-3 border 
-              ${isWinning ? 'bg-gradient-to-r from-ghost-700 to-ghost-500 border-ghost-400 shadow-[0_0_15px_rgba(99,102,241,0.5)]' 
-                          : 'bg-dark-600 border-dark-500'}`}
-          >
-            {/* Energy pulse effect if winning */}
-            {isWinning && (
-               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent w-full -translate-x-[100%] animate-[slideInRight_2s_infinite]"></div>
-            )}
-            
-            {youPercent > 10 && (
-              <span className="text-xs font-mono font-bold text-white z-20 drop-shadow-md">
-                {formatValue(youValue)}
-              </span>
-            )}
-          </motion.div>
-          
-          {/* Player Icon Indicator */}
-          <motion.div 
-             initial={{ left: 0 }}
-             animate={{ left: `calc(${youPercent}% - 14px)` }}
-             transition={{ duration: 1.5, ease: "easeOut", delay: 0.5 }}
-             className={`absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center z-20 shadow-[0_0_10px_rgba(0,0,0,0.5)] border-2 text-sm
-               ${isWinning ? 'bg-ghost-900 border-neon-cyan animate-pulse' : 'bg-dark-800 border-dark-400'}`}
-          >
-            👤
-          </motion.div>
-          
-          <div className="absolute right-0 top-0 bottom-0 flex items-center pr-3">
-            <span className="text-xs font-bold text-white uppercase tracking-widest drop-shadow-md">You</span>
+            initial={{ left: '6rem' }}
+            animate={{ left: `calc(6rem + (${youPercent}% * calc(100% - 6rem) / 100))` }}
+            transition={{ duration: 1, delay: 0.2 }}
+            className={`absolute top-1/2 -translate-y-1/2 -ml-2.5 w-5 h-5 rounded-full border-2 border-dark-900 shadow-sm z-10 ${isWinning ? 'bg-primary-400' : 'bg-dark-300'}`}
+          ></motion.div>
+          <div className="absolute right-0 top-[120%] text-[10px] font-mono text-dark-200">
+            {formatValue(youValue)}
           </div>
         </div>
       </div>
