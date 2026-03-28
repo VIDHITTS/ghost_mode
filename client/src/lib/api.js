@@ -77,3 +77,29 @@ export const forecastQOTD = async (titles) => {
     throw err;
   }
 };
+
+export const useAttendanceData = () => {
+  const [attendance, setAttendance] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAttendance = async () => {
+      try {
+        const response = await fetch(`${API_URL}/attendance`);
+        const result = await response.json();
+        
+        if (result.success) {
+          setAttendance(result.data);
+        }
+      } catch (err) {
+        console.error('Failed to fetch attendance:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAttendance();
+  }, []);
+
+  return { attendance, loading };
+};

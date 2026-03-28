@@ -6,6 +6,7 @@ import liveRouter from "./routes/live.js";
 import snapshotRouter from "./routes/snapshot.js";
 import ghostRouter from "./routes/ghost.js";
 import forecastRouter from "./routes/forecast.js";
+import attendanceRouter from "./routes/attendance.js";
 
 dotenv.config({ path: "../.env" });
 
@@ -21,6 +22,7 @@ app.use("/api/live", liveRouter);
 app.use("/api/snapshot", snapshotRouter);
 app.use("/api/ghost", ghostRouter);
 app.use("/api/forecast", forecastRouter);
+app.use("/api/attendance", attendanceRouter);
 
 // Health check
 app.get("/api/health", (req, res) => {

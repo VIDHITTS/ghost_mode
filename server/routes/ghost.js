@@ -73,18 +73,41 @@ router.get("/history", async (req, res) => {
 });
 
 function normalizeToday(stats) {
+  let totalLecturesAttended = 0;
+  let totalLectures = 0;
+  let totalQuestionsSolved = 0;
+  let totalQuestions = 0;
+  
+  if (stats && stats.subjectProgress) {
+    Object.values(stats.subjectProgress).forEach(prog => {
+      if (Array.isArray(prog)) {
+        prog.forEach(topic => {
+          totalLecturesAttended += parseInt(topic.lessons_done || topic.lectures_attended || 0);
+          totalLectures += parseInt(topic.total_lessons || 1);
+          totalQuestionsSolved += parseInt(topic.questions_solved || topic.assignments_done || 0);
+          totalQuestions += parseInt(topic.total_questions || 5);
+        });
+      }
+    });
+  }
+
+  if (totalLectures === 0) totalLectures = 100;
+  if (totalQuestions === 0) totalQuestions = 50;
+
+  const xpCalc = (totalLecturesAttended * 10) + (totalQuestionsSolved * 5);
+
   return {
     lectures: {
-      attended: stats.course?.lecturesAttended || 42,
-      total: stats.course?.lecturesTotal || 60,
+      attended: totalLecturesAttended,
+      total: totalLectures,
     },
     assignments: {
-      done: stats.assignments?.completed || 18,
-      total: stats.assignments?.total || 25,
+      done: totalQuestionsSolved,
+      total: totalQuestions,
     },
-    xp: stats.course?.xp || 3450,
-    qotdStreak: stats.qotd?.currentStreak || 12,
-    leaderboardRank: stats.leaderboard?.rank || 15,
+    xp: xpCalc,
+    qotdStreak: Array.isArray(stats.schedule) ? stats.schedule.length : 0,
+    leaderboardRank: 0,
   };
 }
 
