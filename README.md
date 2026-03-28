@@ -1,36 +1,60 @@
 # 👻 Ghost Mode
 
-Race against your past self — an auto-updating personal dashboard powered by Newton School data.
+An auto-updating personal dashboard that pits you against your past self ("Ghost"). Powered by your real Newton School data.
 
-## What is Ghost Mode?
+---
 
-Every day, your stats get snapshotted. 30 days later, "Ghost" (past-you) appears to race against current-you. The ghost gets smarter every day.
+## 📁 Project Structure
 
-## Tech Stack
+For maximum clarity, the project is split into two completely separate folders:
 
-- **Frontend**: React (Vite) + Tailwind CSS + Framer Motion
-- **Backend**: Node.js + Express
-- **Database**: Supabase (PostgreSQL)
-- **Data**: Newton MCP
-- **AI**: Groq API (optional, for QOTD forecasting)
+```text
+ghost-mode/
+├── client/          ← Frontend (React + Vite + Tailwind CSS)
+│   ├── src/
+│   │   ├── pages/        (Dashboard, Heatmap, Forecast, Kills)
+│   │   └── components/   (RaceTrack, StatsCard, Navbar)
+│   └── package.json
+│
+├── server/          ← Backend (Node.js + Express)
+│   ├── routes/           (API routes for live stats, snapshots, and DB queries)
+│   ├── lib/              (Newton MCP wrapper, Supabase client, Groq client)
+│   └── package.json
+│
+├── .env             ← API Keys (Supabase, Groq)
+└── package.json     ← Root scripts to run both simultaneously
+```
 
-## Setup
+---
 
+## 🚀 How to Run It Right Now
+
+You already have the frontend and backend built, and dependencies are installed. Just follow these 3 steps:
+
+### 1. Authenticate Newton
+Make sure your computer is logged into Newton through your terminal. Run this once:
 ```bash
-# Install dependencies
-npm run install:all
+npx -y @newtonschool/newton-mcp@latest login
+```
+*(If it says you're already logged in, you're good!)*
 
-# Add your env vars
-cp .env.example .env
-
-# Start development
+### 2. Start the App
+Open your terminal in the `ghost-mode` root folder and run:
+```bash
 npm run dev
 ```
 
-## Environment Variables
+This commands starts *both* folders at the same time:
+* **Backend** runs on `http://localhost:3001`
+* **Frontend** runs on `http://localhost:5173`
 
-```
-SUPABASE_URL=your_supabase_url
-SUPABASE_KEY=your_supabase_anon_key
-GROQ_API_KEY=your_groq_api_key (optional)
-```
+Click the `http://localhost:5173` link in your terminal to open the UI!
+
+### 3. Add Supabase (Next Step)
+Your Groq API key is already saved. The app will use "Mock Data" for now so you can see the UI. 
+To unlock the real "Ghost Track" history:
+1. Go to [Supabase.com](https://supabase.com) and create a free project
+2. Open the SQL Editor and paste the schema (found in the Implementation Plan)
+3. Copy your `Project URL` and `anon key` into the `.env` file in the root directory.
+
+That's it! 🏁 Now beat your ghost.

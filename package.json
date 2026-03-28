@@ -9,7 +9,14 @@
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
     "install:all": "cd server && npm install && cd ../client && npm install"
   },
-  "keywords": ["ghost-mode", "newton-school", "dashboard"],
+  "keywords": [
+    "ghost-mode",
+    "newton-school",
+    "dashboard"
+  ],
   "author": "Vidhit",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
 }
